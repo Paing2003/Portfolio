@@ -18,7 +18,11 @@ import {
   profileData,
   projectsData,
 } from '../data/portfolioData';
-import { downloadResumePdf } from '../utils/downloadResumePdf';
+import {
+  downloadResumePdf,
+  RESUME_PDF_FILE_NAME,
+  RESUME_PDF_PATH,
+} from '../utils/downloadResumePdf';
 
 const resumeSkillGroups = [
   {
@@ -96,10 +100,14 @@ export default function ResumeModal({ open, onClose, onNotify }) {
     window.print();
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     try {
-      downloadResumePdf();
-      onNotify?.('Downloading Paing-Lin-Hein-Resume.pdf');
+      const source = await downloadResumePdf();
+      onNotify?.(
+        source === 'static'
+          ? `Downloading ${RESUME_PDF_FILE_NAME}`
+          : `Downloading ${RESUME_PDF_FILE_NAME} (generated PDF)`
+      );
     } catch {
       onNotify?.('Unable to download directly — use Print to save PDF');
     }
@@ -158,6 +166,17 @@ export default function ResumeModal({ open, onClose, onNotify }) {
             <Printer className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Print</span>
           </button>
+
+          <a
+            href={RESUME_PDF_PATH}
+            target="_blank"
+            rel="noreferrer"
+            title="Open the résumé PDF in a new tab"
+            className="glass-chip rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hidden sm:inline-flex items-center gap-1.5 transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open PDF</span>
+          </a>
 
           <button
             type="button"

@@ -10,6 +10,9 @@ export const profileData = {
   location: 'Myanmar · Remote Friendly',
   timezone: 'MMT (UTC+6:30)',
   email: 'painglinhein.dev@gmail.com',
+  // Résumé file stored in /public (regenerate with `npm run generate-resume`).
+  // Rename this to match your own PDF file if you replace it.
+  resumeFileName: 'Paing-Lin-Hein-Resume.pdf',
   socials: {
     github: 'https://github.com/painglinhein',
     linkedin: 'https://linkedin.com/in/painglinhein',

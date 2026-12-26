@@ -23,7 +23,7 @@ import {
   projectsData,
   servicesData,
 } from '../data/portfolioData';
-import { downloadResumePdf } from '../utils/downloadResumePdf';
+import { downloadResumePdf, RESUME_PDF_FILE_NAME } from '../utils/downloadResumePdf';
 
 const careerTabs = [
   {
@@ -321,9 +321,17 @@ export default function CareerTabsSection({ activeTab, onChangeTab, onOpenResume
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            downloadResumePdf();
-                            onNotify?.('Downloading Paing-Lin-Hein-Resume.pdf');
+                          onClick={async () => {
+                            try {
+                              const source = await downloadResumePdf();
+                              onNotify?.(
+                                source === 'static'
+                                  ? `Downloading ${RESUME_PDF_FILE_NAME}`
+                                  : `Downloading ${RESUME_PDF_FILE_NAME} (generated PDF)`
+                              );
+                            } catch {
+                              onNotify?.('Unable to download — open the résumé preview and use Print');
+                            }
                           }}
                           className="glass-btn-primary rounded-full px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 inline-flex items-center gap-1.5 cursor-pointer"
                         >

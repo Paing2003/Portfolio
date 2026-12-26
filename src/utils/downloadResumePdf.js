@@ -5,6 +5,11 @@ import {
   projectsData,
 } from '../data/portfolioData.js';
 
+// Static résumé PDF kept in /public (built by `npm run generate-resume`).
+// Drop your own designed PDF at this name and it is served instead of the generated one.
+export const RESUME_PDF_FILE_NAME = profileData.resumeFileName || 'Resume.pdf';
+export const RESUME_PDF_PATH = `/${RESUME_PDF_FILE_NAME}`;
+
 // Approximate character widths (in em units) for PDF standard Helvetica fonts
 const CHAR_WIDTH_MAP = {
   ' ': 0.278, '!': 0.278, '"': 0.355, '#': 0.556, '$': 0.556, '%': 0.889, '&': 0.667, "'": 0.191,
@@ -381,15 +386,39 @@ export function buildResumePdfBytes() {
   return bytes;
 }
 
-export function downloadResumePdf() {
-  const bytes = buildResumePdfBytes();
-  const blob = new Blob([bytes], { type: 'application/pdf' });
+function triggerPdfDownload(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Paing-Lin-Hein-Resume.pdf';
+  link.download = fileName;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+export function downloadGeneratedResumePdf() {
+  const bytes = buildResumePdfBytes();
+  triggerPdfDownload(new Blob([bytes], { type: 'application/pdf' }), RESUME_PDF_FILE_NAME);
+  return 'generated';
+}
+
+/**
+ * Downloads the résumé PDF.
+ * Prefers the real file at /public/<RESUME_PDF_FILE_NAME> (so a custom PDF can be dropped in),
+ * and falls back to the PDF generated from portfolioData when that file is missing.
+ * Returns 'static' or 'generated' depending on which source was used.
+ */
+export async function downloadResumePdf() {
+  try {
+    const response = await fetch(RESUME_PDF_PATH, { cache: 'no-store' });
+    const contentType = response.headers.get('content-type') || '';
+    if (response.ok && contentType.includes('pdf')) {
+      triggerPdfDownload(await response.blob(), RESUME_PDF_FILE_NAME);
+      return 'static';
+    }
+  } catch {
+    // Network or storage error — fall back to the generated PDF below
+  }
+  return downloadGeneratedResumePdf();
 }
